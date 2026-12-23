@@ -3,15 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build": "spicetify-creator",
-    "build-local": "spicetify-creator --out=dist --minify",
-    "watch": "spicetify-creator --watch"
+    "build": "node build.mjs",
+    "build-local": "node build.mjs --out=dist --minify",
+    "watch": "node build.mjs --watch"
   },
   "license": "MIT",
   "devDependencies": {
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "spicetify-creator": "^1.0.17"
+    "esbuild": "^0.28.2"
   }
 }
