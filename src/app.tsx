@@ -90,6 +90,8 @@ function handleVideoPlayback(videoElement) {
   }
 
   togglePlayPause();
+  // Spicetify sends no "songchange" for the song that is already loaded
+  adjustPlaybackRate();
 
   // Setup event listeners for play/pause and song changes
   Spicetify.Player.removeEventListener("onplaypause", togglePlayPause);

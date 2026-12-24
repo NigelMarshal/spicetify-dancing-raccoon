@@ -92,3 +92,10 @@ test("the raccoon pauses and plays with the player", async () => {
   setPaused(false);
   expect(raccoon().play).toHaveBeenCalledTimes(1);
 });
+
+test("the song that is already loaded gets its speed", async () => {
+  drawCover();
+  main();
+  await vi.advanceTimersByTimeAsync(100);
+  expect(raccoon().playbackRate).toBe(0.5);
+});
