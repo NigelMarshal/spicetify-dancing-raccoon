@@ -146,3 +146,23 @@ test("a cover that is drawn again gets the same raccoon back", async () => {
   expect(before.play).toHaveBeenCalledTimes(1);
   expect(getAudioData).toHaveBeenCalledTimes(1);
 });
+
+test("a pause while the video still loads gives no error, a broken video does", async () => {
+  const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+  drawCover();
+  main();
+  await vi.advanceTimersByTimeAsync(100);
+  vi.mocked(raccoon().play).mockRejectedValue(
+    new DOMException("interrupted by pause()", "AbortError")
+  );
+  setPaused(false);
+  await vi.advanceTimersByTimeAsync(100);
+  expect(logged).not.toHaveBeenCalled();
+
+  vi.mocked(raccoon().play).mockRejectedValue(
+    new DOMException("no supported source", "NotSupportedError")
+  );
+  setPaused(false);
+  await vi.advanceTimersByTimeAsync(100);
+  expect(logged).toHaveBeenCalledTimes(1);
+});

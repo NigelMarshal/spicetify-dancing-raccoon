@@ -97,9 +97,16 @@ function coverWithVideo(container: HTMLElement, videoElement: HTMLVideoElement) 
 // Handle playback based on player state
 function handleVideoPlayback(videoElement) {
   function togglePlayPause() {
-    videoElement.isConnected && Spicetify.Player.isPlaying()
-      ? videoElement.play()
-      : videoElement.pause();
+    if (!videoElement.isConnected || !Spicetify.Player.isPlaying()) {
+      videoElement.pause();
+      return;
+    }
+    videoElement.play().catch((error) => {
+      // A pause while the video still loads ends play() with an AbortError
+      if (error.name !== "AbortError") {
+        console.error("The raccoon video does not play:", error);
+      }
+    });
   }
 
   // Handle playback rate adjustment
