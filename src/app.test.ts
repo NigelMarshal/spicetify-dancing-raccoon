@@ -99,3 +99,19 @@ test("the song that is already loaded gets its speed", async () => {
   await vi.advanceTimersByTimeAsync(100);
   expect(raccoon().playbackRate).toBe(0.5);
 });
+
+test("a late answer for a skipped song does not change the speed", async () => {
+  drawCover();
+  main();
+  await vi.advanceTimersByTimeAsync(100);
+  getAudioData.mockImplementation(async () => {
+    const song = Spicetify.Player.data.item.uri;
+    const delay = song === "fast" ? 1000 : 10;
+    await new Promise((resolve) => setTimeout(resolve, delay));
+    return { track: { tempo: songs[song] } };
+  });
+  skipTo("fast");
+  skipTo("pedro");
+  await vi.advanceTimersByTimeAsync(2000);
+  expect(raccoon().playbackRate).toBe(1);
+});

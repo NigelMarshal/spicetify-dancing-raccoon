@@ -83,8 +83,11 @@ function handleVideoPlayback(videoElement) {
   }
 
   // Handle playback rate adjustment
+  let latestRequest = 0;
   async function adjustPlaybackRate() {
+    const request = ++latestRequest;
     const audioData = await getSpotifyAudioData();
+    if (request !== latestRequest) return; // the user skipped to another song
     videoElement.playbackRate = await calcPlaybackRate(audioData);
     togglePlayPause();
   }
