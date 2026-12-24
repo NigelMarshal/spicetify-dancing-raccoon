@@ -1,0 +1,94 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import main from "./app";
+
+// Each song and the BPM that Spotify gives for it
+const songs: Record<string, number> = { slow: 75.5, pedro: 151, fast: 302 };
+
+let isPaused: boolean;
+let listeners: Record<string, (() => void)[]>;
+const getAudioData = vi.fn();
+
+// Spotify draws a new cover, with its own link in it
+function drawCover() {
+  document.body.innerHTML =
+    '<div class="main-nowPlayingWidget-coverArt"><a href="#album">Album</a></div>';
+}
+
+function raccoon() {
+  return document.querySelector<HTMLVideoElement>("video")!;
+}
+
+// Like Spicetify: the event comes after the player has the new song
+function skipTo(song: string) {
+  Spicetify.Player.data.item.uri = song;
+  listeners.songchange.forEach((listener) => listener());
+}
+
+function setPaused(paused: boolean) {
+  isPaused = paused;
+  listeners.onplaypause.forEach((listener) => listener());
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.spyOn(console, "info").mockImplementation(() => {});
+  // A new body per test: the raccoon of an earlier test keeps watching the old one
+  document.body = document.createElement("body");
+  isPaused = false;
+  listeners = { songchange: [], onplaypause: [] };
+  getAudioData.mockReset().mockImplementation(async () => ({
+    track: { tempo: songs[Spicetify.Player.data.item.uri] },
+  }));
+  vi.stubGlobal("Spicetify", {
+    getAudioData,
+    Player: {
+      data: { item: { uri: "slow" } },
+      isPlaying: () => !isPaused,
+      addEventListener: (type: string, listener: () => void) =>
+        listeners[type].push(listener),
+      removeEventListener: () => {},
+    },
+  });
+  // jsdom has no media player
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockReturnValue();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+test("a new song gets its speed", async () => {
+  drawCover();
+  main();
+  await vi.advanceTimersByTimeAsync(100);
+  skipTo("fast");
+  await vi.advanceTimersByTimeAsync(100);
+  expect(raccoon().playbackRate).toBe(2);
+});
+
+test("a song without a BPM plays at normal speed", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  drawCover();
+  main();
+  await vi.advanceTimersByTimeAsync(100);
+  skipTo("fast");
+  await vi.advanceTimersByTimeAsync(100);
+  getAudioData.mockRejectedValue("URI is invalid.");
+  skipTo("podcast");
+  await vi.advanceTimersByTimeAsync(2000);
+  expect(raccoon().playbackRate).toBe(1);
+});
+
+test("the raccoon pauses and plays with the player", async () => {
+  drawCover();
+  main();
+  await vi.advanceTimersByTimeAsync(100);
+  setPaused(true);
+  expect(raccoon().pause).toHaveBeenCalledTimes(1);
+  vi.mocked(raccoon().play).mockClear();
+  setPaused(false);
+  expect(raccoon().play).toHaveBeenCalledTimes(1);
+});

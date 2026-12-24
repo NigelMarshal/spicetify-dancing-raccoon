@@ -20,7 +20,7 @@ npm install
 npm run build-local
 ```
 
-This writes `dist/dancing-raccoon.js`. There are no tests.
+This writes `dist/dancing-raccoon.js`. `npm test` runs the tests and `npm run types` checks the types.
 
 To use your own build in Spotify (`build` overwrites `dancing-raccoon.js` in Spicetify's `Extensions` folder):
 
