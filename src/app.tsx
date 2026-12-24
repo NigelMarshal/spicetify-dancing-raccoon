@@ -53,18 +53,18 @@ function setupVideoInjection() {
     if (!albumArtContainer) return;
 
     coverWithVideo(albumArtContainer, videoElement);
-    // The browser pauses a video that was taken off the page
-    togglePlayPause();
     // Spicetify sends no "songchange" for the song that is already loaded
     if (!hasStarted) adjustPlaybackRate();
     hasStarted = true;
+    // The browser pauses a video that was taken off the page. Last, because it fails while the player is not ready
+    togglePlayPause();
   }
 
-  placeVideo();
   new MutationObserver(placeVideo).observe(document.body, {
     childList: true,
     subtree: true,
   });
+  placeVideo();
 }
 
 function createVideo() {
