@@ -8,6 +8,7 @@ const songs: Record<string, number> = { slow: 75.5, pedro: 151, fast: 302 };
 let isPaused: boolean;
 let listeners: Record<string, (() => void)[]>;
 const getAudioData = vi.fn();
+const reduceMotion = Object.assign(new EventTarget(), { matches: false });
 
 // Spotify draws a new cover, with its own link in it
 function drawCover() {
@@ -37,6 +38,8 @@ beforeEach(() => {
   document.body = document.createElement("body");
   isPaused = false;
   listeners = { songchange: [], onplaypause: [] };
+  reduceMotion.matches = false;
+  vi.stubGlobal("matchMedia", () => reduceMotion);
   getAudioData.mockReset().mockImplementation(async () => ({
     track: { tempo: songs[Spicetify.Player.data.item.uri] },
   }));
@@ -165,4 +168,23 @@ test("a pause while the video still loads gives no error, a broken video does", 
   setPaused(false);
   await vi.advanceTimersByTimeAsync(100);
   expect(logged).toHaveBeenCalledTimes(1);
+});
+
+test("the raccoon has a name for screen readers", async () => {
+  drawCover();
+  main();
+  await vi.advanceTimersByTimeAsync(100);
+  expect(raccoon().getAttribute("aria-label")).toBe("Dancing raccoon");
+});
+
+test("the raccoon stands still for as long as the system asks for less motion", async () => {
+  reduceMotion.matches = true;
+  drawCover();
+  main();
+  await vi.advanceTimersByTimeAsync(100);
+  expect(raccoon().play).not.toHaveBeenCalled();
+
+  reduceMotion.matches = false;
+  reduceMotion.dispatchEvent(new Event("change"));
+  expect(raccoon().play).toHaveBeenCalledTimes(1);
 });

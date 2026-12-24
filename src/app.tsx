@@ -69,6 +69,7 @@ function createVideo() {
   videoElement.id = "dancing-raccoon";
   videoElement.loop = true;
   videoElement.muted = true;
+  videoElement.ariaLabel = "Dancing raccoon";
   // Clicks go through the raccoon to the link and button that Spotify drew under it
   videoElement.style.cssText =
     "position: absolute; top: 0; left: 0; z-index: 1; width: 100%; height: 85px; background-color: black; pointer-events: none;";
@@ -96,8 +97,14 @@ function coverWithVideo(container: HTMLElement, videoElement: HTMLVideoElement) 
 
 // Handle playback based on player state
 function handleVideoPlayback(videoElement) {
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
   function togglePlayPause() {
-    if (!videoElement.isConnected || !Spicetify.Player.isPlaying()) {
+    if (
+      !videoElement.isConnected ||
+      !Spicetify.Player.isPlaying() ||
+      reduceMotion.matches
+    ) {
       videoElement.pause();
       return;
     }
@@ -118,6 +125,8 @@ function handleVideoPlayback(videoElement) {
     videoElement.playbackRate = await calcPlaybackRate(audioData);
     togglePlayPause();
   }
+
+  reduceMotion.addEventListener("change", togglePlayPause);
 
   // Setup event listeners for play/pause and song changes
   Spicetify.Player.removeEventListener("onplaypause", togglePlayPause);
