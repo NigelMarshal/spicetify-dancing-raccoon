@@ -50,7 +50,6 @@ beforeEach(() => {
       isPlaying: () => !isPaused,
       addEventListener: (type: string, listener: () => void) =>
         listeners[type].push(listener),
-      removeEventListener: () => {},
     },
   });
   // jsdom has no media player

@@ -129,9 +129,7 @@ function handleVideoPlayback(videoElement) {
   reduceMotion.addEventListener("change", togglePlayPause);
 
   // Setup event listeners for play/pause and song changes
-  Spicetify.Player.removeEventListener("onplaypause", togglePlayPause);
   Spicetify.Player.addEventListener("onplaypause", togglePlayPause);
-  Spicetify.Player.removeEventListener("songchange", adjustPlaybackRate);
   Spicetify.Player.addEventListener("songchange", adjustPlaybackRate);
 
   return { togglePlayPause, adjustPlaybackRate };
