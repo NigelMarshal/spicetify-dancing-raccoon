@@ -8,7 +8,6 @@ Transform your Spotify experience by replacing the small album art in the bottom
 ## Features
 - Sets the video speed from the music's BPM. The moves are not lined up with each beat. Without a BPM (a podcast, some songs) the raccoon dances at normal speed.
 - Automatically lays the dancing raccoon over the album art. A click still does what it does on the album art.
-- Stands still when your system asks for less motion.
 
 ## Install
 

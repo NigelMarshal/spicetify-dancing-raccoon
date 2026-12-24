@@ -78,10 +78,12 @@ function createVideo() {
     "position: absolute; top: 0; left: 0; z-index: 1; width: 100%; height: 85px; background-color: black; pointer-events: none;";
   videoElement.src = videoURL;
 
-  // The keyboard focus of that link and button would be hidden under the raccoon
-  const focusStyle = document.createElement("style");
-  focusStyle.textContent = `${albumArtContainerQuery}:has(:focus-visible) #dancing-raccoon { outline: 2px solid white; outline-offset: -2px; }`;
-  document.head.append(focusStyle);
+  // The first rule shows the keyboard focus of that link and button, which the raccoon would hide. The second keeps
+  // the button that older Spotify versions draw on the album art (it makes the art large) above the raccoon
+  const style = document.createElement("style");
+  style.textContent = `${albumArtContainerQuery}:has(:focus-visible) #dancing-raccoon { outline: 2px solid white; outline-offset: -2px; }
+.main-coverSlotCollapsed-expandButton { z-index: 2; }`;
+  document.head.append(style);
 
   return videoElement;
 }
@@ -100,14 +102,8 @@ function coverWithVideo(container: HTMLElement, videoElement: HTMLVideoElement) 
 
 // Handle playback based on player state
 function handleVideoPlayback(videoElement: HTMLVideoElement) {
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-
   function togglePlayPause() {
-    if (
-      !videoElement.isConnected ||
-      !Spicetify.Player.isPlaying() ||
-      reduceMotion.matches
-    ) {
+    if (!videoElement.isConnected || !Spicetify.Player.isPlaying()) {
       videoElement.pause();
       return;
     }
@@ -128,8 +124,6 @@ function handleVideoPlayback(videoElement: HTMLVideoElement) {
     videoElement.playbackRate = await calcPlaybackRate(audioData);
     togglePlayPause();
   }
-
-  reduceMotion.addEventListener("change", togglePlayPause);
 
   // Setup event listeners for play/pause and song changes
   Spicetify.Player.addEventListener("onplaypause", togglePlayPause);

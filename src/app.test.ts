@@ -8,7 +8,6 @@ const songs: Record<string, number> = { slow: 75.5, pedro: 151, fast: 302 };
 let isPaused: boolean;
 let listeners: Record<string, (() => void)[]>;
 const getAudioData = vi.fn();
-const reduceMotion = Object.assign(new EventTarget(), { matches: false });
 
 // Spotify draws a new cover, with its own link in it
 function drawCover() {
@@ -38,8 +37,6 @@ beforeEach(() => {
   document.body = document.createElement("body");
   isPaused = false;
   listeners = { songchange: [], onplaypause: [] };
-  reduceMotion.matches = false;
-  vi.stubGlobal("matchMedia", () => reduceMotion);
   getAudioData.mockReset().mockImplementation(async () => ({
     track: { tempo: songs[Spicetify.Player.data.item.uri] },
   }));
@@ -176,14 +173,17 @@ test("the raccoon has a name for screen readers", async () => {
   expect(raccoon().getAttribute("aria-label")).toBe("Dancing raccoon");
 });
 
-test("the raccoon stands still for as long as the system asks for less motion", async () => {
-  reduceMotion.matches = true;
+test("the first song gets its speed when the player is not ready yet", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const isPlaying = Spicetify.Player.isPlaying;
+  Spicetify.Player.isPlaying = () => {
+    throw new TypeError("the player has no data yet");
+  };
+  getAudioData.mockRejectedValueOnce("the player has no data yet");
   drawCover();
-  main();
-  await vi.advanceTimersByTimeAsync(100);
-  expect(raccoon().play).not.toHaveBeenCalled();
-
-  reduceMotion.matches = false;
-  reduceMotion.dispatchEvent(new Event("change"));
+  expect(main).toThrow();
+  Spicetify.Player.isPlaying = isPlaying;
+  await vi.advanceTimersByTimeAsync(300);
+  expect(raccoon().playbackRate).toBe(0.5);
   expect(raccoon().play).toHaveBeenCalledTimes(1);
 });
