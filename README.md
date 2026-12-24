@@ -3,13 +3,25 @@
 ![play-preview](https://github.com/NigelMarshal/spicetify-dancing-raccoon/assets/11574237/8fc88000-f2c4-49f0-990d-947bf1458c06)
 
 
-Transform your Spotify experience by replacing the album art with a video of the famous raccoon dancing in sync to your song's BPM
+Transform your Spotify experience by replacing the small album art in the bottom bar with a video of the famous raccoon, dancing faster or slower with your song's BPM
 
 ## Features
-- Syncs video playback speed with the music's BPM.
-- Automatically replaces the album art with the dancing raccoon.
+- Sets the video speed from the music's BPM. The moves are not lined up with each beat. Without a BPM (a podcast, some songs) the raccoon dances at normal speed.
+- Automatically lays the dancing raccoon over the album art. A click still does what it does on the album art.
+- Stands still when your system asks for less motion.
 
-## How to run it
+## Install
+
+You need [Spicetify](https://spicetify.app). With its [Marketplace](https://github.com/spicetify/marketplace): open Marketplace in Spotify, go to Extensions, search for "Pedro - Dancing Raccoon" and install it.
+
+By hand: put [`marketplace/dancing-raccoon.js`](marketplace/dancing-raccoon.js) in Spicetify's `Extensions` folder (it is next to the file that `spicetify -c` names), then:
+
+```sh
+spicetify config extensions dancing-raccoon.js
+spicetify apply
+```
+
+## How to build it
 
 You need [Node.js](https://nodejs.org) 24 and, to see it in Spotify, [Spicetify](https://spicetify.app).
 
