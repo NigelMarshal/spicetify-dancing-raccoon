@@ -115,3 +115,34 @@ test("a late answer for a skipped song does not change the speed", async () => {
   await vi.advanceTimersByTimeAsync(2000);
   expect(raccoon().playbackRate).toBe(1);
 });
+
+test("the link that Spotify drew in the cover stays", async () => {
+  drawCover();
+  const link = document.querySelector("a")!;
+  main();
+  await vi.advanceTimersByTimeAsync(100);
+  expect(raccoon().isConnected).toBe(true);
+  expect(link.isConnected).toBe(true);
+});
+
+test("a cover that comes late gets the raccoon", async () => {
+  main();
+  await vi.advanceTimersByTimeAsync(60_000);
+  drawCover();
+  await vi.advanceTimersByTimeAsync(100);
+  expect(raccoon().playbackRate).toBe(0.5);
+  expect(raccoon().play).toHaveBeenCalled();
+});
+
+test("a cover that is drawn again gets the same raccoon back", async () => {
+  drawCover();
+  main();
+  await vi.advanceTimersByTimeAsync(100);
+  const before = raccoon();
+  vi.mocked(before.play).mockClear();
+  drawCover();
+  await vi.advanceTimersByTimeAsync(100);
+  expect(raccoon()).toBe(before);
+  expect(before.play).toHaveBeenCalledTimes(1);
+  expect(getAudioData).toHaveBeenCalledTimes(1);
+});
