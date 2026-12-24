@@ -2,11 +2,14 @@ const albumArtContainerQuery = ".main-nowPlayingWidget-coverArt";
 const videoURL =
   "https://github.com/NigelMarshal/spicetify-dancing-raccoon/raw/main/src/video/pedro-raccoon.webm";
 
+// The part of Spotify's audio data that this extension reads
+type AudioData = { track?: { tempo?: number } };
+
 // Fetch audio data from Spotify
 async function getSpotifyAudioData(
   delayBetweenRetries = 200,
   retryAttempts = 5
-) {
+): Promise<AudioData | null> {
   while (retryAttempts > 0) {
     try {
       return await Spicetify.getAudioData();
@@ -21,7 +24,7 @@ async function getSpotifyAudioData(
 }
 
 // Calculate playback rate for the video
-async function calcPlaybackRate(trackData) {
+async function calcPlaybackRate(trackData: AudioData | null) {
   const baseBPM = 151; // Base BPM for Jaxomy - Pedro
   if (trackData && trackData.track && trackData.track.tempo) {
     const actualBPM = trackData.track.tempo;
@@ -96,7 +99,7 @@ function coverWithVideo(container: HTMLElement, videoElement: HTMLVideoElement) 
 }
 
 // Handle playback based on player state
-function handleVideoPlayback(videoElement) {
+function handleVideoPlayback(videoElement: HTMLVideoElement) {
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
   function togglePlayPause() {
